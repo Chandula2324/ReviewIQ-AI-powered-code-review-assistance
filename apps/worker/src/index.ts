@@ -1,0 +1,1 @@
+console.log("ReviewIQ Worker is running...");

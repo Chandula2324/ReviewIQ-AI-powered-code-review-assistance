@@ -26,6 +26,12 @@ enum InvitationStatus {
   REVOKED
 }
 
+enum PullRequestState {
+  OPEN
+  CLOSED
+  MERGED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique
@@ -45,8 +51,9 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  memberships Membership[]
-  invitations Invitation[]
+  memberships        Membership[]
+  invitations        Invitation[]
+  githubInstallation GitHubInstallation?
 }
 
 model Membership {
@@ -79,4 +86,59 @@ model Invitation {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, email])
+}
+
+model GitHubInstallation {
+  id             String   @id @default(uuid()) @db.Uuid
+  installationId String   @unique
+  accountLogin   String
+  accountType    String
+  organizationId String   @unique @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  repositories Repository[]
+}
+
+model Repository {
+  id             String   @id @default(uuid()) @db.Uuid
+  githubId       String   @unique
+  name           String
+  owner          String
+  fullName       String
+  defaultBranch  String
+  isPrivate      Boolean
+  url            String
+  installationId String   @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  installation GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  pullRequests PullRequest[]
+
+  @@index([installationId])
+}
+
+model PullRequest {
+  id           String           @id @default(uuid()) @db.Uuid
+  githubId     String           @unique
+  number       Int
+  title        String
+  description  String?
+  author       String
+  baseBranch   String
+  headBranch   String
+  headSha      String
+  state        PullRequestState @default(OPEN)
+  url          String
+  diff         String?
+  repositoryId String           @db.Uuid
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([repositoryId, number])
+  @@index([state])
 }

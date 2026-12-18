@@ -70,9 +70,9 @@ The following describes the intended platform capabilities.
 | Feature | Description | Status |
 |---|---|---|
 | Authentication | Secure user registration and login | Implemented |
-| Organization Management | Manage organizations and memberships | In Progress |
+| Organization Management | Manage organizations and memberships | Implemented |
 | Role-Based Access | Restrict access based on organization roles | Foundation Implemented |
-| GitHub Integration | Connect repositories through GitHub Apps | Planned |
+| GitHub Integration | Connect repositories through GitHub Apps | In-Progress |
 | Pull Request Analysis | Retrieve and analyse pull request changes | Planned |
 | AI Code Review | Generate contextual review findings | Planned |
 | Security Analysis | Detect security-related issues | Planned |
